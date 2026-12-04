@@ -44,6 +44,13 @@ In *rook* we use *entities* for:
 * input datasets and
 * resulting output NetCDF files.
 
+Generated outputs, including intermediate workflow products, receive fresh
+UUID-based identifiers such as ``roocs:data_<uuid>`` for each generation.
+The original filename is retained as ``prov:label``. Subsequent workflow steps
+reference the same intermediate entity by matching its full output path, so
+products with identical filenames in different directories remain distinct.
+Source dataset identifiers are retained across executions.
+
 Activities
 ++++++++++
 

@@ -4,6 +4,10 @@ Changes
 Unreleased
 ==========
 
+* Assign UUID-based provenance identifiers to generated and intermediate
+  products, preserving filename labels and links between workflow steps.
+  Repeated executions and products sharing a filename now remain distinct.
+
 * Serialize numeric custom-grid tuples in provenance so regridding requests
   can complete with strict PROV attribute validation.
 

@@ -85,8 +85,13 @@ def test_wps_orchestrate_prov(resource_file, get_output, pywps_cfg):
     )
     subset_output = subset_relation.removeprefix("wasDerivedFrom(roocs:").split(",")[0]
     average_output = first_output_name(outputs["output"])
+    [average_entity] = [
+        entity.identifier
+        for entity in doc.get_records(prov.model.ProvEntity)
+        if dict(entity.attributes).get(prov.model.PROV_LABEL) == average_output
+    ]
     assert any(
-        relation.startswith(f"wasDerivedFrom(roocs:{average_output},")
+        relation.startswith(f"wasDerivedFrom({average_entity},")
         and f", roocs:{subset_output}," in relation
         for relation in relations
     )

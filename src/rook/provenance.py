@@ -39,6 +39,7 @@ class Provenance:
         self.doc = None
         self._identifier = None
         self._workflow = None
+        self._output_entities = {}
 
     @property
     def identifier(self):
@@ -51,6 +52,7 @@ class Provenance:
         self.doc = prov.ProvDocument()
         self._identifier = uuid.uuid4()
         self._workflow = None
+        self._output_entities = {}
         # Declaring namespaces for various prefixes
         self.doc.add_namespace(ROOCS)
         self.doc.add_namespace(PROVONE)
@@ -145,16 +147,23 @@ class Provenance:
         )
         # Keep the provenance graph bounded: large collections and batched
         # outputs are represented by their first input and output item.
-        ds_in = Path(collection[0]).name
-        op_input = self._data_entitiy(identifier=ROOCS[ds_in], label=ds_in)
+        input_path = str(collection[0])
+        ds_in = Path(input_path).name
+        input_identifier = self._output_entities.get(input_path, ROOCS[ds_in])
+        op_input = self._data_entitiy(identifier=input_identifier, label=ds_in)
         # operator started by clisops
         if self._workflow:
             self.doc.wasAssociatedWith(op, agent=self.sw_clisops, plan=self._workflow)
         else:
             self.doc.start(op, starter=self.sw_clisops, trigger=self.sw_rook)
         # Generated output file
-        ds_out = Path(output[0]).name
-        op_output = self._data_entitiy(identifier=ROOCS[ds_out], label=ds_out)
+        output_path = str(output[0])
+        ds_out = Path(output_path).name
+        output_identifier = ROOCS[f"data_{uuid.uuid4()}"]
+        op_output = self._data_entitiy(identifier=output_identifier, label=ds_out)
+        # Match subsequent inputs by full path, since filenames may repeat
+        # across workflow branches. Each generation gets a fresh identifier.
+        self._output_entities[output_path] = output_identifier
         self.doc.wasDerivedFrom(op_output, op_input, activity=op)
 
     def _data_entitiy(self, identifier, label=None):
