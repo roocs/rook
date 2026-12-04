@@ -1,4 +1,5 @@
 from pathlib import Path
+from uuid import UUID
 
 import prov
 import pytest
@@ -28,6 +29,17 @@ C3S_ATLAS_V25_CORDEX_COLLECTION = "c3s-cica-atlas.huss.CORDEX-CORE.historical.mo
 def first_output_name(output_metalink):
     """Return the first file named by a WPS output metalink."""
     return Path(extract_paths_from_metalink(output_metalink)[0]).name
+
+
+def assert_output_derivation(doc, dataset, filename):
+    """Check the generated entity's identity, label, and source dataset."""
+    [derivation] = doc.get_records(prov.model.ProvDerivation)
+    generated, used = derivation.args[:2]
+    assert str(used) == f"roocs:{dataset}"
+    assert str(generated).startswith("roocs:data_")
+    assert UUID(str(generated).removeprefix("roocs:data_")).version == 4
+    [entity] = doc.get_record(generated)
+    assert dict(entity.attributes)[prov.model.PROV_LABEL] == filename
 
 
 def test_wps_subset_does_not_expose_fix_provider_configuration():
@@ -146,13 +158,11 @@ def test_wps_subset_cmip6_prov(get_output, pywps_cfg):
     attributes = dict(activity.attributes)
     assert attributes[doc.valid_qualified_name("roocs:time")] == "1860-01-01/1900-12-30"
     assert attributes[doc.valid_qualified_name("roocs:area")] == "1,1,300,89"
-    provn = doc.get_provn()
     dataset = (
         "CMIP6.CMIP.IPSL.IPSL-CM6A-LR.historical." "r1i1p1f1.Amon.rlds.gr.v20180803"
     )
     output = first_output_name(outputs["output"])
-    assert f"wasDerivedFrom(roocs:{output}, roocs:{dataset}" in provn
-    assert provn.count("wasDerivedFrom(") == 1
+    assert_output_derivation(doc, dataset, output)
 
 
 @pytest.mark.mini_esgf_data
@@ -173,8 +183,7 @@ def test_wps_subset_cmip6_multiple_files_prov(get_output, pywps_cfg):
         "CMIP6.CMIP.MPI-M.MPI-ESM1-2-HR.historical." "r1i1p1f1.SImon.siconc.gn.latest"
     )
     output = first_output_name(outputs["output"])
-    assert f"wasDerivedFrom(roocs:{output}, roocs:{dataset}" in provn
-    assert provn.count("wasDerivedFrom(") == 1
+    assert_output_derivation(doc, dataset, output)
 
 
 @pytest.mark.mini_esgf_data
@@ -259,7 +268,7 @@ def test_wps_subset_c3s_atlas_v25_cmip5(get_output, pywps_cfg):
     doc = prov.read(get_output(resp.xml)["prov"][len("file://") :])
     print(doc.get_provn())
     assert 'roocs:time="2020/2020"' in doc.get_provn()
-    assert "roocs:pr_CMIP5_rcp26_mon_20200101-20200301.nc" in doc.get_provn()
+    assert 'prov:label="pr_CMIP5_rcp26_mon_20200101-20200301.nc"' in doc.get_provn()
 
 
 @pytest.mark.mini_esgf_data
@@ -278,4 +287,4 @@ def test_wps_subset_c3s_atlas_v25_era5(get_output, pywps_cfg):
     doc = prov.read(get_output(resp.xml)["prov"][len("file://") :])
     print(doc.get_provn())
     assert 'roocs:time="2020/2020"' in doc.get_provn()
-    assert "roocs:psl_ERA5_no-expt_mon_20200101-20200301.nc" in doc.get_provn()
+    assert 'prov:label="psl_ERA5_no-expt_mon_20200101-20200301.nc"' in doc.get_provn()
