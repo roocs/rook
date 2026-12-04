@@ -4,7 +4,7 @@ from urllib.parse import urljoin
 
 import pytest
 import requests
-from owslib.wps import ComplexDataInput, WebProcessingService
+from owslib.wps import ComplexDataInput, WebProcessingService, monitorExecution
 
 from rook.processes.wps_health import HEALTHY_RESPONSE
 
@@ -550,6 +550,31 @@ def test_smoke_execute_c3s_cmip6_subset(wps, tmp_path, open_dataset):
     assert "rlds_Amon_INM-CM5-0_ssp245_r1i1p1f1_gr1_20200116-20201216.nc" in urls[0]
     ds = open_dataset(urls[0], tmp_path)
     assert "rlds" in ds.variables
+
+
+def test_smoke_subset_provenance(wps):
+    inputs = [
+        ("collection", C3S_CMIP6_MON_COLLECTION),
+        ("time", "2020-01-01/2020-12-30"),
+    ]
+    generated_ids = []
+    for _ in range(2):
+        execution = wps.wps.execute("subset", inputs, output=[("prov", True, None)])
+        monitorExecution(execution)
+        assert execution.isSucceded() is True, wps._execution_errors(execution)
+        [output] = execution.processOutputs
+        response = requests.get(output.reference, timeout=30)
+        response.raise_for_status()
+        doc = response.json()
+        [derivation] = doc["wasDerivedFrom"].values()
+        generated = derivation["prov:generatedEntity"]
+        assert generated.startswith("roocs:data_")
+        assert derivation["prov:usedEntity"] == f"roocs:{C3S_CMIP6_MON_COLLECTION}"
+        assert doc["entity"][generated]["prov:label"] == (
+            "rlds_Amon_INM-CM5-0_ssp245_r1i1p1f1_gr1_20200116-20201216.nc"
+        )
+        generated_ids.append(generated)
+    assert generated_ids[0] != generated_ids[1]
 
 
 def test_smoke_execute_aligned_daily_subset_returns_original_file(wps):
