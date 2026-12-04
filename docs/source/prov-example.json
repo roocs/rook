@@ -29,11 +29,12 @@
       "prov:type": "provone:Workflow"
     },
     "c3s-cmip6.ScenarioMIP.INM.INM-CM5-0.ssp245.r1i1p1f1.day.tas.gr1.v20190619": {},
-    "tas_day_INM-CM5-0_ssp245_r1i1p1f1_gr1_20160101-20201229.nc": [
-      {},
-      {}
-    ],
-    "tas_day_INM-CM5-0_ssp245_r1i1p1f1_gr1_20170101-20171229.nc": {}
+    "data_bf946144-6ca8-49aa-9d62-c5cc10665f29": {
+      "prov:label": "tas_day_INM-CM5-0_ssp245_r1i1p1f1_gr1_20160101-20201229.nc"
+    },
+    "data_3aa13592-c96e-4ad0-930e-28fa248fd519": {
+      "prov:label": "tas_day_INM-CM5-0_ssp245_r1i1p1f1_gr1_20170101-20171229.nc"
+    }
   },
   "activity": {
     "orchestrate": [
@@ -70,13 +71,13 @@
   },
   "wasDerivedFrom": {
     "_:id4": {
-      "prov:generatedEntity": "tas_day_INM-CM5-0_ssp245_r1i1p1f1_gr1_20160101-20201229.nc",
+      "prov:generatedEntity": "data_bf946144-6ca8-49aa-9d62-c5cc10665f29",
       "prov:usedEntity": "c3s-cmip6.ScenarioMIP.INM.INM-CM5-0.ssp245.r1i1p1f1.day.tas.gr1.v20190619",
       "prov:activity": "subset_tas_1"
     },
     "_:id6": {
-      "prov:generatedEntity": "tas_day_INM-CM5-0_ssp245_r1i1p1f1_gr1_20170101-20171229.nc",
-      "prov:usedEntity": "tas_day_INM-CM5-0_ssp245_r1i1p1f1_gr1_20160101-20201229.nc",
+      "prov:generatedEntity": "data_3aa13592-c96e-4ad0-930e-28fa248fd519",
+      "prov:usedEntity": "data_bf946144-6ca8-49aa-9d62-c5cc10665f29",
       "prov:activity": "subset_tas_2"
     }
   }
